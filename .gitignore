@@ -1,2 +1,5 @@
 __pycache__/
 *.csv
+.DS_Store
+*.log
+run_outputs/
