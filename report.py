@@ -21,7 +21,7 @@ for i in range(10):
     parts.extend(
         [
             f'<rect x="{x}" y="{y}" width="68" height="{328 - y}" rx="5" fill="{color}"/>',
-            f'<text x="{x + 34}" y="{y - 11}" text-anchor="middle" font-size="18">{rate:.0%}</text>',
+            f'<text x="{x + 34}" y="355" text-anchor="middle" font-size="18">{rate:.0%}</text>',
         ]
     )
 base = 328 - 260 * metrics["prevalence"]
@@ -29,8 +29,8 @@ parts.extend(
     [
         f'<path d="M40 {base}H920" stroke="#ffe0ad" stroke-width="2" stroke-dasharray="6 5"/>',
         '<text x="915" y="222" text-anchor="end" fill="#ffe0ad" font-size="16">overall 33.5%</text>',
-        '<text x="48" y="368" font-size="16">Highest predicted risk</text>',
-        '<text x="908" y="368" text-anchor="end" font-size="16">Lowest</text></svg>',
+        '<text x="48" y="385" font-size="16">Highest predicted risk</text>',
+        '<text x="908" y="385" text-anchor="end" font-size="16">Lowest</text></svg>',
     ]
 )
 Path("deciles.svg").write_text("\n".join(parts) + "\n")
