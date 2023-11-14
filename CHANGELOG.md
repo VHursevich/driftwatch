@@ -5,3 +5,6 @@
 
 ## 2023-06-13
 - Note dataset quirks found during cohort analysis
+
+## 2023-11-14
+- Record holdout evaluation conclusions
