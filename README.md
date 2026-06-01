@@ -1,10 +1,8 @@
 # Driftwatch
 
-If you can only follow up with 10% of subscribers, how much churn will you find?
+A logistic regression for next-month cancellations, implemented in Python with no external packages.
 
-![Observed cancellation rates for ten equal groups ranked by predicted risk](deciles.svg)
-
-Driftwatch fits logistic regression from scratch in Python. It sorts the newest subscriptions by risk and compares the predictions with a constant forecast based on the training period.
+On the synthetic holdout, **39 of the 48** subscribers with the highest scores cancelled. That catches 39 of 161 cancellations (24.2% recall). If you only looked at the 81.25% precision, you would miss how many cancellations fall outside that group.
 
 ## Reproduce the experiment
 
