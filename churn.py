@@ -10,8 +10,7 @@ from statistics import mean
 FEATURES = ("inactive_days", "sessions", "tenure_months", "tickets")
 
 
-def sigmoid(z):
-    return 1 / (1 + math.exp(-max(-50, min(50, z))))
+from study.model import Logistic, sigmoid
 
 
 def sample(seed=17, size=2400):
@@ -33,19 +32,22 @@ def sample(seed=17, size=2400):
         yield (idle, sessions, tenure, tickets), int(rng.random() < risk)
 
 
-def load(path):
-    with path.open(newline="") as stream:
+def load(path, labeled=True):
+    with path.open(newline="", encoding="utf-8-sig") as stream:
         rows = csv.DictReader(stream)
-        if not {*FEATURES, "churn"}.issubset(rows.fieldnames or []):
-            raise ValueError("Missing feature or churn column")
+        expected = set(FEATURES) | ({"churn"} if labeled else set())
+        fields = rows.fieldnames or []
+        if not expected.issubset(fields) or len(set(fields)) != len(fields):
+            raise ValueError("Missing or repeated column")
         for row in rows:
+            if None in row or None in row.values():
+                raise ValueError(f"Malformed row {rows.line_num}")
             x = tuple(float(row[k]) for k in FEATURES)
-            if any(not math.isfinite(v) or v < 0 for v in x) or row["churn"] not in (
-                "0",
-                "1",
+            if any(not math.isfinite(v) or v < 0 for v in x) or (
+                labeled and row["churn"] not in ("0", "1")
             ):
                 raise ValueError(f"Invalid record on line {rows.line_num}")
-            yield x, int(row["churn"])
+            yield x, int(row["churn"]) if labeled else None
 
 
 def fit(train, epochs=160):
@@ -75,7 +77,7 @@ def fit(train, epochs=160):
                 grad[j] += v * residual
         for j, g in enumerate(grad):
             w[j] -= 0.5 * (g / len(data) + (0.002 * w[j] if j else 0))
-    return lambda x: score(transform(x))
+    return Logistic(tuple(centers), tuple(scales), tuple(w))
 
 
 def evaluate(rows):
