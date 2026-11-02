@@ -4,7 +4,27 @@ A logistic regression for next-month cancellations, implemented in Python with n
 
 On the synthetic holdout, **39 of the 48** subscribers with the highest scores cancelled. That catches 39 of 161 cancellations (24.2% recall). If you only looked at the 81.25% precision, you would miss how many cancellations fall outside that group.
 
-## Reproduce the experiment
+[Change the review budget in the browser](https://vhursevich.github.io/driftwatch/). Every dot comes from the held-out cohort. The slider replays a ranking with known outcomes. Changing it after seeing the results is exploratory.
+
+## Pick a threshold before opening the test set
+
+~~~sh
+python3 -m study fit run_outputs/first --miss 4 --alarm 1
+python3 -m study score run_outputs/first/model.json next_month.csv
+python3 -m study noise --repeats 5 --jobs 4
+~~~
+
+Use a fresh output directory. With no --csv argument, the model learns its standardization and weights from the earliest 1,440 synthetic rows. The next 480 choose the cutoff minimizing four times missed cancellations plus false alarms. Equal scores enter together. With equal cost the shorter list wins.
+
+On the final 480 rows this policy flags 223, including 120 of 161 cancellations and 103 false alarms. Its cutoff is about 0.251. The fitted model scores 0.797 ROC AUC, 0.675 average precision and 0.1692 Brier. These results belong to the three-way split used in the interactive demo.
+
+* model.json freezes the column order, centers, scales, intercept and slopes. Score accepts the four feature columns without labels, emitting one JSON object per record. The intercept and per-feature terms add up to the log odds. They describe the model and cannot establish causation.
+* metrics.json includes a training-rate baseline, tie-aware ranking metrics, ten fixed probability bins and the validation policy. holdout.csv carries the actual scores and labels, in input order.
+* noise independently flips **training** labels at rates of 0, 5, 15 and 30 percent. Each seed reuses the same random draws across rates. The target cohort stays clean. The stress run uses 80 gradient steps per fit, including its zero-noise reference. The reported standard deviation measures variation from label corruption on this one split.
+
+For a chronological file use `python3 -m study fit run_outputs/custom --csv snapshots.csv`. Require at least 50 rows and both outcomes in the first 60%. The caller must enforce mature labels at the split boundaries, for example by leaving a full outcome window between cohorts. Row order alone cannot guarantee this.
+
+## Reproduce the original two-way baseline
 
 Python 3.10+ and the standard library are enough.
 

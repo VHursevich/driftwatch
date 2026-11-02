@@ -9,3 +9,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m unittest -v && python3 report.py && git diff --exit-code deciles.svg
+      - run: python3 -m study.figure > docs/index.html && git diff --exit-code docs
